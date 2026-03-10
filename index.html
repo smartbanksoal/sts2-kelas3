@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBS - SmartBankSoal STS Kelas 5</title>
+    <style>
+        /* Import Font yang ceria dari Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            /* Background warna-warni pastel ceria */
+            background: linear-gradient(135deg, #ffb3ba, #ffdfba, #ffffba, #baffc9, #bae1ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 40px 30px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 30px; /* Sudut lebih membulat (imut) */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-weight: 900;
+        }
+
+        header h2 {
+            font-size: 1.4rem;
+            color: #ff6b81; /* Warna pink cerah yang imut */
+            font-weight: 800;
+            background: rgba(255, 107, 129, 0.1);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        /* Styling untuk tempat gambar */
+        .image-placeholder {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .image-placeholder img {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px;
+            border-radius: 20px;
+            border: 5px dashed #ff9ff3; /* Garis putus-putus warna ceria */
+            padding: 8px;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Efek memantul */
+        }
+
+        .image-placeholder img:hover {
+            transform: scale(1.05) rotate(-2deg); /* Sedikit miring saat di-hover */
+        }
+
+        /* Susunan Tombol Baru (Flexbox, bukan Grid statis) */
+        .button-layout {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px; /* Jarak antara emoji dan teks */
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px; /* Bentuk kapsul/pil yang imut */
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Animasi memantul */
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            border: 4px solid rgba(255,255,255,0.5); /* Border putih tebal */
+            flex: 1 1 calc(25% - 30px); /* Ukuran dinamis */
+            min-width: 220px;
+        }
+
+        .btn:hover {
+            transform: translateY(-8px) scale(1.05) rotate(2deg); /* Goyang dan membesar saat di-hover */
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.9);
+        }
+
+        /* Warna-warna permen untuk setiap tombol */
+        .btn-pai { background: linear-gradient(135deg, #1dd1a1, #10ac84); }
+        .btn-pancasila { background: linear-gradient(135deg, #ff6b6b, #ee5253); }
+        .btn-bindo { background: linear-gradient(135deg, #48dbfb, #0abde3); color: #222; }
+        .btn-mtk { background: linear-gradient(135deg, #feca57, #ff9f43); color: #222; }
+        .btn-ipas { background: linear-gradient(135deg, #00d2d3, #01a3a4); }
+        .btn-binggris { background: linear-gradient(135deg, #a55eea, #8854d0); }
+        .btn-bjawa { background: linear-gradient(135deg, #ff9ff3, #f368e0); color: #222;}
+        .btn-pjok { background: linear-gradient(135deg, #5f27cd, #341f97); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-top: 3px dashed #ff9ff3;
+            margin-top: auto;
+            font-size: 1rem;
+            color: #555;
+            line-height: 1.6;
+            font-weight: 700;
+        }
+
+        footer a {
+            color: #ff6b81;
+            font-weight: 900;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        footer a:hover {
+            background-color: #ff6b81;
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Responsiveness untuk layar kecil (HP) */
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            header h2 { font-size: 1.1rem; }
+            .container { margin: 15px; padding: 25px 15px; border-radius: 20px; }
+            .btn { min-width: 100%; } /* Tombol jadi satu kolom di HP */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>SBS SmartBankSoal</h1>
+            <h2>✨ Sumatif Tengah Semester (STS) ✨</h2>
+            <h2>Kelas 3 - Semester 2</h2>
+        </header>
+
+        <div class="image-placeholder">
+            <img src="baner-sbs.png" alt="Banner SBS">
+        </div>
+
+        <div class="button-layout">
+            <a href="soal/PAI-STS-K3-S2-HOTS.html" class="btn btn-pai">🕌 Pend. Agama Islam</a>
+            <a href="soal/PNC-STS-K3-S2-HOTS.html" class="btn btn-pancasila">🦅 Pancasila</a>
+            <a href="soal/IND-STS-K3-S2-HOTS.html" class="btn btn-bindo">📚 Bahasa Indonesia</a>
+            <a href="soal/MTK-STS-K3-S2-HOTS.html" class="btn btn-mtk">🧮 Matematika</a>
+            <a href="soal/IPAS-STS-K3-S2-HOTS.html" class="btn btn-ipas">🌱 IPAS</a>
+            <a href="soal/ENG-STS-K3-S2-HOTS.html" class="btn btn-binggris">🗣️ Bahasa Inggris</a>
+            <a href="soal/JWA-STS-K3-S2-HOTS.html" class="btn btn-bjawa">🎭 Bahasa Jawa</a>
+            <a href="soal/PJOK-STS-K3-S2-HOTS.html" class="btn btn-pjok">⚽ PJOK</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>©<span id="year"></span> Oleh : Dwi Endrasto - hak cipta dilindungi.</p>
+        <p>Produk ini asli jika didapatkan/dibeli melalui <br> 
+        <a href="https://lynk.id/smartbanksoal" target="_blank">lynk.id/smartbanksoal</a></p>
+    </footer>
+
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+
+</body>
+</html>
