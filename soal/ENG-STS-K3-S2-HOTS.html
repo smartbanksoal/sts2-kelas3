@@ -47,7 +47,7 @@
         .container {
             flex: 1;
             max-width: 800px;
-            margin: 30px auto; /* Diperbarui: margin-bottom 100px dihapus */
+            margin: 30px auto;
             background: white;
             border-radius: 20px;
             padding: 30px;
@@ -270,7 +270,7 @@
             box-shadow: 0 10px 20px rgba(78, 205, 196, 0.4);
         }
 
-        /* Footer - Diperbarui agar lebih ramping dan tidak fixed */
+        /* Footer */
         footer {
             background-color: #1a1a1a;
             color: #ccc;
@@ -278,7 +278,7 @@
             padding: 15px;
             width: 100%;
             font-size: 0.85rem;
-            margin-top: auto; /* Memastikan footer berada di bawah flex container */
+            margin-top: auto;
             box-sizing: border-box;
         }
 
@@ -556,7 +556,7 @@
         let quizQuestions = [];
         let currentQuestionIndex = 0;
         let score = 0;
-        let userAnswers = []; // Simpan status jawaban per soal (true/false/null)
+        let userAnswers = []; 
         let studentData = { name: "", class: "" };
 
         // Unique Key untuk LocalStorage agar tidak bentrok
@@ -614,6 +614,7 @@
                 shuffleArray(q.options);
             });
 
+            // RESET VARIABEL SECARA MENYELURUH (Memastikan tidak ada sisa kuis sebelumnya)
             currentQuestionIndex = 0;
             score = 0;
             userAnswers = new Array(quizQuestions.length).fill(null);
@@ -671,6 +672,11 @@
         }
 
         function selectAnswer(selectedOpt, btnElement) {
+            // SISTEM FLAGGING: Jika sudah dijawab, blokir interaksi lebih lanjut untuk cegah spam klik
+            if (userAnswers[currentQuestionIndex] !== null) {
+                return;
+            }
+
             const q = quizQuestions[currentQuestionIndex];
             const isCorrect = selectedOpt === q.correctAnswer;
             
@@ -680,10 +686,7 @@
                 isCorrect: isCorrect
             };
 
-            // Hitung skor sementara
-            if (isCorrect) {
-                score += (100 / quizQuestions.length);
-            }
+            // Update skor setelah jawaban dicatat
             updateScoreDisplay();
 
             disableOptionsAndShowExplanation(selectedOpt);
@@ -716,7 +719,15 @@
         }
 
         function updateScoreDisplay() {
-            document.getElementById('live-score').textContent = `Skor: ${Math.round(score)}`;
+            // PERHITUNGAN BERBASIS PERSENTASE: Hitung langsung dari array yang valid
+            const correctAnswersCount = userAnswers.filter(answer => answer !== null && answer.isCorrect).length;
+            
+            let calculatedScore = (correctAnswersCount / quizQuestions.length) * 100;
+
+            // FUNGSI PEMBATAS (LIMITER): Maksimal skor adalah 100, tidak bisa lebih.
+            score = Math.min(Math.round(calculatedScore), 100);
+
+            document.getElementById('live-score').textContent = `Skor: ${score}`;
         }
 
         function prevQuestion() {

@@ -105,7 +105,7 @@
     </style>
 </head>
 <body oncontextmenu="return false;"> <header>
-        <h3 id="header-code">PNC-STS-K3-S2-HOTS</h3>
+        <h3 id="header-code">JWA-STS-K3-S2-HOTS</h3>
     </header>
 
     <main>
@@ -338,7 +338,10 @@
             document.getElementById('quizScreen').style.display = 'block';
             currentIdx = 0;
             score = 0;
-            userAnswers = new Array(25).fill(null);
+            
+            // 3. RESET VARIABEL SECARA MENYELURUH (Panjang Array Dinamis)
+            userAnswers = new Array(questions.length).fill(null);
+            
             updateScore();
             renderQuestion();
         }
@@ -355,11 +358,11 @@
                 btn.className = 'option';
                 btn.innerText = opt;
                 
-                // Jika sudah dijawab sebelumnya
-                if(userAnswers[currentIdx]) {
+                // CEK FLAGGING: Jika sudah pernah dijawab
+                if(userAnswers[currentIdx] !== null) {
                     btn.classList.add('disabled');
                     if(opt === q.ans) btn.classList.add('correct');
-                    else if(opt === userAnswers[currentIdx] && opt !== q.ans) btn.classList.add('incorrect');
+                    else if(opt === userAnswers[currentIdx].selected && opt !== q.ans) btn.classList.add('incorrect');
                 } else {
                     btn.onclick = () => selectOption(btn, opt, q.ans, q.exp);
                 }
@@ -367,7 +370,7 @@
             });
 
             // Tampilkan pembahasan jika sudah dijawab
-            if(userAnswers[currentIdx]) {
+            if(userAnswers[currentIdx] !== null) {
                 const expBox = document.getElementById('explanationBox');
                 expBox.innerText = `Pembahasan: ${q.exp}`;
                 expBox.style.display = 'block';
@@ -375,35 +378,56 @@
 
             // Atur Navigasi
             document.getElementById('btnPrev').style.display = currentIdx > 0 ? 'block' : 'none';
-            document.getElementById('btnNext').style.display = (userAnswers[currentIdx] && currentIdx < 24) ? 'block' : 'none';
-            document.getElementById('btnFinish').style.display = (userAnswers[currentIdx] && currentIdx === 24) ? 'block' : 'none';
+            document.getElementById('btnNext').style.display = (userAnswers[currentIdx] !== null && currentIdx < questions.length - 1) ? 'block' : 'none';
+            document.getElementById('btnFinish').style.display = (userAnswers[currentIdx] !== null && currentIdx === questions.length - 1) ? 'block' : 'none';
         }
 
         function selectOption(btn, selected, correct, exp) {
-            userAnswers[currentIdx] = selected;
+            // 1. SISTEM FLAGGING: Blokir jika soal sudah terjawab di memori
+            if (userAnswers[currentIdx] !== null) return;
+
+            const isCorrect = (selected === correct);
+
+            // Simpan data jawaban sebagai objek
+            userAnswers[currentIdx] = { 
+                selected: selected, 
+                isCorrect: isCorrect 
+            };
+
             const allOpts = document.querySelectorAll('.option');
             allOpts.forEach(o => o.classList.add('disabled'));
 
-            if(selected === correct) {
+            if(isCorrect) {
                 btn.classList.add('correct');
-                score += 4; // 25 soal x 4 = 100
             } else {
                 btn.classList.add('incorrect');
                 allOpts.forEach(o => { if(o.innerText === correct) o.classList.add('correct'); });
             }
+            
+            // Panggil fungsi Update Skor
             updateScore();
 
             const expBox = document.getElementById('explanationBox');
             expBox.innerText = `Pembahasan: ${exp}`;
             expBox.style.display = 'block';
 
-            if(currentIdx < 24) document.getElementById('btnNext').style.display = 'block';
+            if(currentIdx < questions.length - 1) document.getElementById('btnNext').style.display = 'block';
             else document.getElementById('btnFinish').style.display = 'block';
+        }
+
+        function updateScore() {
+            // 4. PERHITUNGAN BERBASIS PERSENTASE
+            const correctCount = userAnswers.filter(ans => ans !== null && ans.isCorrect).length;
+            let calculatedScore = (correctCount / questions.length) * 100;
+
+            // 2. PENGGUNAAN FUNGSI PEMBATAS (LIMITER)
+            score = Math.min(Math.round(calculatedScore), 100);
+
+            document.getElementById('currentScore').innerText = score;
         }
 
         function nextQuestion() { currentIdx++; renderQuestion(); }
         function prevQuestion() { currentIdx--; renderQuestion(); }
-        function updateScore() { document.getElementById('currentScore').innerText = score; }
 
         function finishQuiz() {
             const history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];

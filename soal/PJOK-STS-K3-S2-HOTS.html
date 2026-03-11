@@ -230,7 +230,7 @@
         </div>
 
         <div id="quizScreen" class="quiz-screen">
-            <div class="skor-sementara" id="skorDisplay">Skor: 0</div>
+            <div class="skor-sementara" id="skorDisplay">Skor Sementara: 0</div>
             
             <div class="soal-container">
                 <div id="soalText" class="soal-text"></div>
@@ -242,7 +242,7 @@
             </div>
 
             <div class="nav-soal">
-                <button class="btn btn-nav" id="btnPrev" onclick="soalSebelumnya()">Sebelumnya</button>
+                <button class="btn btn-nav" id="btnPrev" onclick="soalSebelumnya()" disabled>Sebelumnya</button>
                 <button class="btn btn-nav" id="btnNext" onclick="soalSelanjutnya()">Selanjutnya</button>
             </div>
         </div>
@@ -271,7 +271,6 @@
         // DATABASE SOAL (25 Soal, 5 Bergambar, 4 Kata per Opsi)
         const bankSoal = [
             {
-                // Soal 1 Bergambar
                 image: "gambar/renang-napas.jpg",
                 imageCaption: "Gambar 1: Posisi mengambil napas renang gaya dada.",
                 question: "Berdasarkan gambar, teknik pernapasan gaya dada yang aman dilakukan agar tidak tersedak adalah...",
@@ -285,7 +284,6 @@
                 explanation: "Pembahasan: Pada renang gaya dada, kepala diangkat sejajar ke atas permukaan air saat mengambil napas."
             },
             {
-                // Soal 2 Bergambar
                 image: "gambar/lompat-mendarat.jpg",
                 imageCaption: "Gambar 2: Anak melakukan pendaratan setelah melompat.",
                 question: "Sesuai gambar tersebut, tindakan yang tepat untuk mencegah terjadinya cedera lutut saat mendarat adalah...",
@@ -299,7 +297,6 @@
                 explanation: "Pembahasan: Gerakan mengeper (menekuk lutut sedikit) berguna meredam benturan sehingga lutut tidak cedera."
             },
             {
-                // Soal 3 Bergambar
                 image: "gambar/senam-simpai.jpg",
                 imageCaption: "Gambar 3: Gerakan senam irama menggunakan alat simpai.",
                 question: "Gambar menunjukkan gerakan mengayun simpai. Manfaat utama kelenturan tubuh saat melakukan ayunan ini adalah...",
@@ -313,7 +310,6 @@
                 explanation: "Pembahasan: Kelenturan membantu menjaga keseimbangan dan keindahan gerakan ritmik tanpa terjatuh."
             },
             {
-                // Soal 4 Bergambar
                 image: "gambar/roll-depan.jpg",
                 imageCaption: "Gambar 4: Siswa mempraktikkan gerakan guling ke depan.",
                 question: "Siswa sering jatuh menyamping pada gerakan ini. Penyebab utama hilangnya keseimbangan saat mengguling adalah...",
@@ -327,7 +323,6 @@
                 explanation: "Pembahasan: Jika tumpuan kedua tangan tidak sama kuat, badan otomatis akan terguling ke arah samping."
             },
             {
-                // Soal 5 Bergambar
                 image: "gambar/lari-zigzag.jpg",
                 imageCaption: "Gambar 5: Latihan lari berbelok-belok melewati kerucut.",
                 question: "Anak dalam gambar sedang berlatih. Tujuan mengubah arah saat berlari pada latihan tersebut adalah...",
@@ -568,7 +563,7 @@
         let skor = 0;
         let soalTeracak = [];
         let indexSoal = 0;
-        let jawabanUser = new Array(bankSoal.length).fill(null);
+        let jawabanUser = [];
         let waktuMulai = null;
 
         // FUNGSI PENGACAK ARRAY (Fisher-Yates)
@@ -598,24 +593,31 @@
 
             namaUser = elNama;
             kelasUser = elKelas;
-            skor = 0;
-            indexSoal = 0;
-            jawabanUser = new Array(bankSoal.length).fill(null);
             waktuMulai = new Date();
 
-            // Acak kemunculan soal
-            soalTeracak = shuffleArray(bankSoal);
+            // 3. RESET VARIABEL SECARA MENYELURUH (Deep Copy)
+            soalTeracak = JSON.parse(JSON.stringify(bankSoal)); 
+            soalTeracak = shuffleArray(soalTeracak);
+            
+            // Acak opsi jawaban tepat satu kali saat kuis dimulai
+            soalTeracak.forEach(soal => {
+                soal.options = shuffleArray(soal.options);
+            });
+
+            indexSoal = 0;
+            skor = 0;
+            jawabanUser = new Array(soalTeracak.length).fill(null);
 
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('quizScreen').style.display = 'block';
 
+            updateSkorDisplay();
             tampilkanSoal();
         }
 
         // TAMPILKAN SOAL
         function tampilkanSoal() {
             const dataSoal = soalTeracak[indexSoal];
-            document.getElementById('skorDisplay').innerText = `Skor Sementara: ${(skor / bankSoal.length * 100).toFixed(0)}`;
             
             // Render Teks Soal
             document.getElementById('soalText').innerText = `Soal ${indexSoal + 1} dari ${soalTeracak.length}: ${dataSoal.question}`;
@@ -637,16 +639,13 @@
             const opsiListEl = document.getElementById('opsiList');
             opsiListEl.innerHTML = '';
             
-            // Acak posisi pilihan jawaban
-            const opsiTeracak = shuffleArray(dataSoal.options);
-
-            opsiTeracak.forEach(opt => {
+            dataSoal.options.forEach(opt => {
                 const btn = document.createElement('button');
                 btn.className = 'opsi-btn';
                 btn.innerText = opt;
                 
-                // Jika sudah dijawab sebelumnya
-                if (jawabanUser[indexSoal]) {
+                // SISTEM FLAGGING & READ-ONLY
+                if (jawabanUser[indexSoal] !== null) {
                     btn.disabled = true;
                     if (opt === dataSoal.answer) {
                         btn.classList.add('benar');
@@ -662,7 +661,7 @@
 
             // Pembahasan
             const pembahasanBox = document.getElementById('pembahasanBox');
-            if (jawabanUser[indexSoal]) {
+            if (jawabanUser[indexSoal] !== null) {
                 pembahasanBox.innerText = dataSoal.explanation;
                 pembahasanBox.style.display = 'block';
             } else {
@@ -684,14 +683,21 @@
 
         // PILIH JAWABAN
         function pilihJawaban(btnEl, jawabanDipilih, jawabanBenar, pembahasan) {
-            const isBenar = (jawabanDipilih === jawabanBenar);
-            if (isBenar) skor++;
+            // 1. SISTEM FLAGGING: Tolak klik jika soal ini sudah tercatat dijawab
+            if (jawabanUser[indexSoal] !== null) return;
 
+            const isBenar = (jawabanDipilih === jawabanBenar);
+
+            // Simpan jejak jawaban ke dalam memori objek
             jawabanUser[indexSoal] = {
                 jawab: jawabanDipilih,
                 isBenar: isBenar
             };
 
+            // Hitung ulang dan update tampilan skor
+            updateSkorDisplay();
+
+            // Kunci interaksi tombol
             const semuaBtn = document.querySelectorAll('.opsi-btn');
             semuaBtn.forEach(b => {
                 b.disabled = true;
@@ -702,11 +708,22 @@
                 }
             });
 
+            // Tampilkan pembahasan
             const pembahasanBox = document.getElementById('pembahasanBox');
             pembahasanBox.innerText = pembahasan;
             pembahasanBox.style.display = 'block';
+        }
 
-            document.getElementById('skorDisplay').innerText = `Skor Sementara: ${(skor / bankSoal.length * 100).toFixed(0)}`;
+        // FUNGSI UPDATE SKOR BARU
+        function updateSkorDisplay() {
+            // 4. PERHITUNGAN BERBASIS PERSENTASE
+            const jumlahBenar = jawabanUser.filter(j => j !== null && j.isBenar).length;
+            const skorHitung = (jumlahBenar / soalTeracak.length) * 100;
+            
+            // 2. LIMITER: Kunci maksimal di 100
+            skor = Math.min(Math.round(skorHitung), 100);
+            
+            document.getElementById('skorDisplay').innerText = `Skor Sementara: ${skor}`;
         }
 
         // NAVIGASI
@@ -718,7 +735,7 @@
         }
 
         function soalSelanjutnya() {
-            if (!jawabanUser[indexSoal]) {
+            if (jawabanUser[indexSoal] === null) {
                 alert("Silakan pilih jawaban terlebih dahulu!");
                 return;
             }
@@ -733,32 +750,27 @@
 
         // SELESAI
         function selesaikanKuis() {
-            const nilaiAkhir = (skor / bankSoal.length * 100).toFixed(0);
             const waktuSelesai = new Date();
-            const stringWaktu = `${waktuSelesai.getDate()}/${waktuSelesai.getMonth()+1}/${waktuSelesai.getFullYear()} ${waktuSelesai.getHours()}:${waktuSelesai.getMinutes()}`;
+            const stringWaktu = `${waktuSelesai.getDate()}/${waktuSelesai.getMonth()+1}/${waktuSelesai.getFullYear()} ${waktuSelesai.getHours()}:${String(waktuSelesai.getMinutes()).padStart(2, '0')}`;
 
             const riwayatBaru = {
                 nama: namaUser,
                 kelas: kelasUser,
-                skor: nilaiAkhir,
+                skor: skor,
                 waktu: stringWaktu
             };
 
             let dataHistory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
             dataHistory.push(riwayatBaru);
+            
+            // Limitasi array memori browser (misal 50 terbaru)
+            if (dataHistory.length > 50) dataHistory.shift();
+            
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dataHistory));
 
-            alert(`Selamat ${namaUser}! Kuis selesai.\nSkor Akhir Anda: ${nilaiAkhir}`);
+            alert(`Selamat ${namaUser}! Kuis selesai.\nSkor Akhir Anda: ${skor}`);
             
-            // Reset View
-            document.getElementById('quizScreen').style.display = 'none';
-            document.getElementById('loginScreen').style.display = 'flex';
-            
-            // Kosongkan input
-            document.getElementById('namaLengkap').value = '';
-            document.getElementById('kelasSiswa').value = '';
-
-            tampilkanHistory();
+            window.location.reload();
         }
 
         // TAMPILKAN HISTORY
@@ -773,12 +785,12 @@
             }
 
             // Menampilkan riwayat terbaru di atas
-            dataHistory.reverse().forEach(row => {
+            dataHistory.slice().reverse().forEach(row => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${row.nama}</td>
                     <td>${row.kelas}</td>
-                    <td><strong>${row.skor}</strong></td>
+                    <td><strong style="color: #2ed573;">${row.skor}</strong></td>
                     <td>${row.waktu}</td>
                 `;
                 tbody.appendChild(tr);

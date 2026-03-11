@@ -247,7 +247,7 @@
 
             <div class="nav-buttons">
                 <button class="btn btn-nav" id="btnPrev" onclick="soalSebelumnya()">⬅️ Sebelumnya</button>
-                <button class="btn btn-nav" id="btnNext" onclick="soalSelanjutnya()">Selanjutnya ➡️</button>
+                <button class="btn btn-nav" id="btnNext" onclick="soalSelanjutnya()" style="display:none;">Selanjutnya ➡️</button>
             </div>
         </div>
     </div>
@@ -267,7 +267,7 @@
         // BANK SOAL
         // ==========================================
         const sumberSoal = [
-            // --- 10 SOAL BERGAMBAR (DIURUTKAN DI ATAS) ---
+            // --- 10 SOAL BERGAMBAR ---
             {
                 teks: "Perhatikan gambar matahari terbit di bawah ini. Jika kamu menghadap ke arah matahari tersebut, maka bagian kirimu menunjukkan...",
                 gambar: "gambar-soal-2.jpg", 
@@ -498,10 +498,12 @@
                 };
             });
 
+            // 3. RESET VARIABEL SECARA MENYELURUH
             stateKuis.soalAcak = acakArray(persiapanSoal);
             stateKuis.indeksSekarang = 0;
             stateKuis.skor = 0;
-            stateKuis.jawabanSiswa = new Array(25).fill(null);
+            // Panjang array disesuaikan secara dinamis, bukan hardcode 25
+            stateKuis.jawabanSiswa = new Array(stateKuis.soalAcak.length).fill(null);
 
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('quizScreen').style.display = 'block';
@@ -529,6 +531,7 @@
             container.innerHTML = '';
             
             const sudahDijawab = stateKuis.jawabanSiswa[stateKuis.indeksSekarang];
+            const btnNext = document.getElementById('btnNext');
 
             soalData.pilihanAcak.forEach((pil, btnIndex) => {
                 const btn = document.createElement('button');
@@ -550,13 +553,14 @@
             if (sudahDijawab !== null) {
                 pembahasanBox.innerHTML = `<strong>Pembahasan:</strong><br>${soalData.pembahasan}`;
                 pembahasanBox.style.display = 'block';
+                btnNext.style.display = 'block'; // Tampilkan tombol next jika soal sudah terjawab
             } else {
                 pembahasanBox.style.display = 'none';
+                btnNext.style.display = 'none'; // Sembunyikan tombol next jika belum dijawab
             }
 
             document.getElementById('btnPrev').style.visibility = stateKuis.indeksSekarang === 0 ? 'hidden' : 'visible';
             
-            const btnNext = document.getElementById('btnNext');
             if (stateKuis.indeksSekarang === stateKuis.soalAcak.length - 1) {
                 btnNext.innerText = 'Selesai & Simpan 💾';
                 btnNext.onclick = simpanSkor;
@@ -567,9 +571,31 @@
         }
 
         function pilihJawaban(btnIndex, isBenar) {
-            stateKuis.jawabanSiswa[stateKuis.indeksSekarang] = { terpilih: btnIndex };
-            if (isBenar) stateKuis.skor += 4; 
+            // 1. SISTEM FLAGGING: Mencegah eksekusi ganda jika diklik sangat cepat (spam click)
+            if (stateKuis.jawabanSiswa[stateKuis.indeksSekarang] !== null) return;
+
+            // Catat pilihan siswa dan juga status apakah itu benar atau salah
+            stateKuis.jawabanSiswa[stateKuis.indeksSekarang] = { 
+                terpilih: btnIndex, 
+                isBenar: isBenar 
+            };
+            
+            updateSkorDisplay(); // Panggil fungsi penghitung skor aman
+            
             renderSoal();
+        }
+
+        function updateSkorDisplay() {
+            // 4. PERHITUNGAN BERBASIS PERSENTASE
+            // Menghitung berapa banyak nilai 'isBenar' yang true di dalam memori
+            const jumlahBenar = stateKuis.jawabanSiswa.filter(j => j !== null && j.isBenar).length;
+            
+            let skorHitung = (jumlahBenar / stateKuis.soalAcak.length) * 100;
+
+            // 2. FUNGSI PEMBATAS (LIMITER): Mengunci skor maksimal mutlak di angka 100
+            stateKuis.skor = Math.min(Math.round(skorHitung), 100);
+            
+            document.getElementById('liveScore').innerText = stateKuis.skor;
         }
 
         function soalSelanjutnya() {
@@ -582,7 +608,7 @@
         function soalSebelumnya() {
             if (stateKuis.indeksSekarang > 0) {
                 stateKuis.indeksSekarang--;
-                renderSoal();
+                renderSoal(); // Saat mundur, fungsi ini otomatis me-render status Read-Only dari Flagging
             }
         }
 
@@ -590,7 +616,7 @@
             if(confirm("Kuis selesai! Apakah kamu yakin ingin menyimpan skormu?")) {
                 const history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
                 const d = new Date();
-                const waktuFormatted = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${d.getMinutes()}`;
+                const waktuFormatted = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
                 
                 history.push({
                     nama: dataSiswa.nama,
@@ -599,6 +625,9 @@
                     waktu: waktuFormatted
                 });
                 
+                // Limiter untuk memori browser (misal simpan 50 riwayat terakhir saja)
+                if(history.length > 50) history.shift();
+
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
                 alert(`Selamat ${dataSiswa.nama}, Skor Kamu: ${stateKuis.skor}`);
                 window.location.reload();

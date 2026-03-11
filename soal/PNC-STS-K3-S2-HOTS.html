@@ -586,6 +586,7 @@
                 q.shuffledOpts = optsWithAns;
             });
 
+            // 3. RESET VARIABEL SECARA MENYELURUH
             currentQuestionIndex = 0;
             score = 0;
             userAnswers = new Array(currentQuestions.length).fill(null);
@@ -593,6 +594,7 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
             
+            updateScoreDisplay(); // Reset papan skor ke 0
             showQuestion();
         }
 
@@ -616,7 +618,10 @@
             // Update Pilihan Jawaban
             const optionsDiv = document.getElementById('options');
             optionsDiv.innerHTML = '';
-            const isAnswered = userAnswers[currentQuestionIndex] !== null;
+            
+            // Cek status flagging dari array memori
+            const statusJawaban = userAnswers[currentQuestionIndex];
+            const isAnswered = statusJawaban !== null;
 
             q.shuffledOpts.forEach((opt, index) => {
                 const btn = document.createElement('button');
@@ -625,10 +630,14 @@
                 const labels = ['A', 'B', 'C', 'D'];
                 btn.textContent = `${labels[index]}. ${opt.text}`;
                 
+                // Menerapkan Read-Only Mode jika sudah dijawab
                 if (isAnswered) {
                     btn.classList.add('disabled');
-                    if (opt.isCorrect) btn.classList.add('correct');
-                    if (userAnswers[currentQuestionIndex] === opt.text && !opt.isCorrect) btn.classList.add('wrong');
+                    if (opt.isCorrect) {
+                        btn.classList.add('correct');
+                    } else if (statusJawaban.text === opt.text && !opt.isCorrect) {
+                        btn.classList.add('wrong');
+                    }
                 } else {
                     btn.onclick = () => selectAnswer(opt, btn);
                 }
@@ -645,7 +654,6 @@
             }
 
             document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
-            document.getElementById('score-board').textContent = `Skor Sementara: ${Math.round(score)}`;
             
             // Tombol Next berubah jadi Selesai di akhir
             const btnNext = document.getElementById('btn-next');
@@ -659,15 +667,23 @@
         }
 
         function selectAnswer(selectedOpt, btnElement) {
+            // 1. SISTEM FLAGGING: Tolak interaksi lanjutan jika memori mendeteksi sudah dijawab (Cegah Spam Klik)
+            if (userAnswers[currentQuestionIndex] !== null) return;
+
             const q = currentQuestions[currentQuestionIndex];
-            userAnswers[currentQuestionIndex] = selectedOpt.text;
             
+            // Simpan jawaban siswa ke dalam bentuk objek
+            userAnswers[currentQuestionIndex] = {
+                text: selectedOpt.text,
+                isCorrect: selectedOpt.isCorrect
+            };
+            
+            // Kunci semua tombol secara visual
             const buttons = document.querySelectorAll('.option-btn');
             buttons.forEach(btn => btn.classList.add('disabled'));
 
             if (selectedOpt.isCorrect) {
                 btnElement.classList.add('correct');
-                score += (100 / currentQuestions.length);
             } else {
                 btnElement.classList.add('wrong');
                 // Cari jawaban benar untuk dihijaukan
@@ -676,11 +692,24 @@
                 });
             }
 
-            document.getElementById('score-board').textContent = `Skor Sementara: ${Math.round(score)}`;
+            // Panggil fungsi pembaruan skor aman
+            updateScoreDisplay();
             
             const expDiv = document.getElementById('explanation');
             expDiv.innerHTML = `<strong>Pembahasan:</strong><br>${q.exp}`;
             expDiv.style.display = 'block';
+        }
+
+        // Fungsi baru untuk Kalkulasi Aman
+        function updateScoreDisplay() {
+            // 4. PERHITUNGAN BERBASIS PERSENTASE
+            const jumlahBenar = userAnswers.filter(ans => ans !== null && ans.isCorrect).length;
+            const skorHitung = (jumlahBenar / currentQuestions.length) * 100;
+            
+            // 2. LIMITER: Skor maksimal tidak bisa tembus 100
+            score = Math.min(Math.round(skorHitung), 100);
+            
+            document.getElementById('score-board').textContent = `Skor Sementara: ${score}`;
         }
 
         function nextQuestion() {
@@ -720,15 +749,19 @@
 
             // Simpan ke riwayat
             const date = new Date();
-            const waktu = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes()}`;
+            const waktu = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
             
             const history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-            history.push({
+            history.unshift({
                 nama: currentUser.nama,
                 kelas: currentUser.kelas,
                 waktu: waktu,
                 skor: finalScore
             });
+
+            // Batasi penyimpanan (misal 50 terbaru)
+            if (history.length > 50) history.pop();
+
             localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
         }
     </script>

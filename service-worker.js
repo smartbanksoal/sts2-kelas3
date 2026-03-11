@@ -1,11 +1,13 @@
-const CACHE_NAME = 'sts-kelas-3-v1';
+// 1. UBAH VERSI CACHE DI SINI (Naikkan menjadi v2)
+const CACHE_NAME = 'sts-kelas-3-v2';
+
 const urlsToCache = [
- './index.html',
+  './index.html',
   './icon-512.png',
   './baner-sbs.png',
   
   // Daftar file :
- '/soal/IND-STS-K3-S2-HOTS.html',
+  '/soal/IND-STS-K3-S2-HOTS.html',
   '/soal/JWA-STS-K3-S2-HOTS.html',
   '/soal/MTK-STS-K3-S2-HOTS.html',
   '/soal/ENG-STS-K3-S2-HOTS.html',
@@ -51,13 +53,30 @@ const urlsToCache = [
   '/soal/gambar/lari-zigzag.jpg'
 ];
 
-// Menyimpan file ke cache saat aplikasi pertama kali dibuka
+// Menyimpan file ke cache saat aplikasi pertama kali dibuka (atau saat ada versi baru)
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
         return cache.addAll(urlsToCache);
       })
+  );
+});
+
+// 2. KODE TAMBAHAN: Menghapus cache versi lama agar memori tidak penuh
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(cacheNames => {
+      return Promise.all(
+        cacheNames.map(cacheName => {
+          // Jika nama cache tidak sama dengan CACHE_NAME yang baru, hapus!
+          if (cacheName !== CACHE_NAME) {
+            console.log('Menghapus cache lama:', cacheName);
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
   );
 });
 
@@ -72,5 +91,11 @@ self.addEventListener('fetch', event => {
         return fetch(event.request); // Ambil dari internet jika tidak ada di cache
       })
   );
+});
 
+// 3. KODE WAJIB: Menerima perintah dari index.html untuk langsung menerapkan pembaruan (SKIP_WAITING)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });

@@ -33,138 +33,126 @@
         }
 
         .container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 40px 30px;
-            background: rgba(255, 255, 255, 0.85);
-            border-radius: 30px; /* Sudut lebih membulat (imut) */
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-            backdrop-filter: blur(10px);
-            flex: 1;
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            flex: 1; /* Mengisi ruang sisa */
+            display: flex;
+            flex-direction: column;
+            border: 4px dashed #ffb3ba; /* Border putus-putus lucu */
         }
 
         header {
-            text-align: center;
-            margin-bottom: 35px;
+            margin-bottom: 20px;
         }
 
         header h1 {
-            font-size: 2.5rem;
-            color: #2c3e50;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-            font-weight: 900;
+            color: #ff6b6b; /* Merah ceria */
+            font-size: 2.5em;
+            text-shadow: 2px 2px 0px #fff, 4px 4px 0px rgba(0,0,0,0.1);
+            margin-bottom: 5px;
         }
 
         header h2 {
-            font-size: 1.4rem;
-            color: #ff6b81; /* Warna pink cerah yang imut */
-            font-weight: 800;
-            background: rgba(255, 107, 129, 0.1);
-            display: inline-block;
-            padding: 5px 20px;
-            border-radius: 20px;
-            margin-top: 5px;
+            color: #4ecdc4; /* Tosca ceria */
+            font-size: 1.2em;
+            margin-bottom: 5px;
         }
 
-        /* Styling untuk tempat gambar */
+        /* Container untuk gambar */
         .image-placeholder {
-            text-align: center;
-            margin-bottom: 35px;
+            margin: 10px auto 30px auto;
+            max-width: 90%; /* Responsif */
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border: 5px solid white;
         }
 
         .image-placeholder img {
-            max-width: 100%;
+            width: 100%;
             height: auto;
-            max-height: 250px;
-            border-radius: 20px;
-            border: 5px dashed #ff9ff3; /* Garis putus-putus warna ceria */
-            padding: 8px;
-            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Efek memantul */
+            display: block;
         }
 
-        .image-placeholder img:hover {
-            transform: scale(1.05) rotate(-2deg); /* Sedikit miring saat di-hover */
-        }
-
-        /* Susunan Tombol Baru (Flexbox, bukan Grid statis) */
         .button-layout {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Grid responsif */
             gap: 15px;
-            margin-bottom: 30px;
+            margin-bottom: auto; /* Mendorong footer ke bawah */
         }
 
         .btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px; /* Jarak antara emoji dan teks */
-            padding: 15px 25px;
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: white;
+            display: block;
+            padding: 15px 20px;
             text-decoration: none;
-            border-radius: 50px; /* Bentuk kapsul/pil yang imut */
-            text-align: center;
-            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Animasi memantul */
-            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-            border: 4px solid rgba(255,255,255,0.5); /* Border putih tebal */
-            flex: 1 1 calc(25% - 30px); /* Ukuran dinamis */
-            min-width: 220px;
+            color: white;
+            font-weight: 900;
+            font-size: 1.1em;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
         }
 
+        /* Warna-warni tombol mata pelajaran */
+        .btn-pai { background-color: #2ecc71; box-shadow: 0 4px 0 #27ae60; }
+        .btn-pancasila { background-color: #e74c3c; box-shadow: 0 4px 0 #c0392b; }
+        .btn-bindo { background-color: #3498db; box-shadow: 0 4px 0 #2980b9; }
+        .btn-mtk { background-color: #9b59b6; box-shadow: 0 4px 0 #8e44ad; }
+        .btn-ipas { background-color: #f1c40f; color: #333; box-shadow: 0 4px 0 #f39c12; text-shadow: none;}
+        .btn-binggris { background-color: #e67e22; box-shadow: 0 4px 0 #d35400; }
+        .btn-bjawa { background-color: #1abc9c; box-shadow: 0 4px 0 #16a085; }
+        .btn-pjok { background-color: #34495e; box-shadow: 0 4px 0 #2c3e50; }
+
+        /* Efek Hover (Ditekan) */
         .btn:hover {
-            transform: translateY(-8px) scale(1.05) rotate(2deg); /* Goyang dan membesar saat di-hover */
-            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
-            border-color: rgba(255,255,255,0.9);
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2); /* Mengurangi bayangan saat ditekan */
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
         }
 
-        /* Warna-warna permen untuk setiap tombol */
-        .btn-pai { background: linear-gradient(135deg, #1dd1a1, #10ac84); }
-        .btn-pancasila { background: linear-gradient(135deg, #ff6b6b, #ee5253); }
-        .btn-bindo { background: linear-gradient(135deg, #48dbfb, #0abde3); color: #222; }
-        .btn-mtk { background: linear-gradient(135deg, #feca57, #ff9f43); color: #222; }
-        .btn-ipas { background: linear-gradient(135deg, #00d2d3, #01a3a4); }
-        .btn-binggris { background: linear-gradient(135deg, #a55eea, #8854d0); }
-        .btn-bjawa { background: linear-gradient(135deg, #ff9ff3, #f368e0); color: #222;}
-        .btn-pjok { background: linear-gradient(135deg, #5f27cd, #341f97); }
+        /* Dekorasi ringan pada tombol */
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            animation: shine 3s infinite;
+        }
 
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 25px;
-            background-color: rgba(255, 255, 255, 0.9);
-            border-top: 3px dashed #ff9ff3;
-            margin-top: auto;
-            font-size: 1rem;
-            color: #555;
-            line-height: 1.6;
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: #666;
             font-weight: 700;
         }
 
-        footer a {
-            color: #ff6b81;
-            font-weight: 900;
-            text-decoration: none;
-            padding: 5px 10px;
-            border-radius: 15px;
-            transition: all 0.3s ease;
-        }
-
-        footer a:hover {
-            background-color: #ff6b81;
-            color: white;
-            text-decoration: none;
-        }
-
-        /* Responsiveness untuk layar kecil (HP) */
-        @media (max-width: 600px) {
-            header h1 { font-size: 2rem; }
-            header h2 { font-size: 1.1rem; }
-            .container { margin: 15px; padding: 25px 15px; border-radius: 20px; }
-            .btn { min-width: 100%; } /* Tombol jadi satu kolom di HP */
+        /* Media Query untuk HP Layar Kecil */
+        @media (max-width: 480px) {
+            header h1 { font-size: 2em; }
+            .container { padding: 15px; border-width: 2px; }
+            .btn { font-size: 1em; padding: 12px 15px; }
         }
     </style>
 </head>
@@ -191,17 +179,104 @@
             <a href="soal/JWA-STS-K3-S2-HOTS.html" class="btn btn-bjawa">🎭 Bahasa Jawa</a>
             <a href="soal/PJOK-STS-K3-S2-HOTS.html" class="btn btn-pjok">⚽ PJOK</a>
         </div>
+
+        <div class="footer">
+            Dibuat dengan ❤️ untuk generasi cerdas bangsa.
+        </div>
     </div>
 
-    <footer>
-        <p>©<span id="year"></span> Oleh : Dwi Endrasto - hak cipta dilindungi.</p>
-        <p>Produk ini asli jika didapatkan/dibeli melalui <br> 
-        <a href="https://lynk.id/smartbanksoal" target="_blank">lynk.id/smartbanksoal</a></p>
-    </footer>
+    <div id="update-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; flex-direction: column; color: white;">
+        
+        <div id="update-notification" style="background: white; color: #333; padding: 30px; border-radius: 15px; text-align: center; max-width: 320px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 3px solid #ffb3ba;">
+            <h3 style="margin-top: 0; color: #ff6b6b; font-weight: 900; font-size: 1.5em;">🔄 Update Tersedia!</h3>
+            <p style="font-size: 14px; color: #555; line-height: 1.5; font-weight: 700; margin-bottom: 20px;">Versi kuis terbaru dengan perbaikan skor telah tersedia. Silakan perbarui aplikasi sekarang.</p>
+            <button id="btn-update-app" style="background: #4ecdc4; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: 900; transition: 0.3s; box-shadow: 0 4px 0 #16a085;">
+                Perbarui Sekarang
+            </button>
+        </div>
+
+        <div id="progress-container" style="display: none; width: 80%; max-width: 320px; text-align: center;">
+            <h3 style="margin-bottom: 15px; font-weight: 700;">Memperbarui Sistem... <span id="progress-text" style="font-weight: 900; color: #4ecdc4;">0%</span></h3>
+            <div style="background: #e0e0e0; border-radius: 10px; height: 20px; width: 100%; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);">
+                <div id="progress-bar" style="background: #4ecdc4; height: 100%; width: 0%; transition: width 0.2s ease-out;"></div>
+            </div>
+            <p style="font-size: 12px; margin-top: 10px; color: #ddd; font-weight: bold;">Mohon tunggu sebentar, jangan tutup halaman ini.</p>
+        </div>
+
+    </div>
 
     <script>
-        document.getElementById("year").textContent = new Date().getFullYear();
-    </script>
+        if ('serviceWorker' in navigator) {
+            let newWorker;
+            const updateOverlay = document.getElementById('update-overlay');
+            const updateNotification = document.getElementById('update-notification');
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const btnUpdate = document.getElementById('btn-update-app');
 
+            // 1. Mendaftarkan Service Worker
+            navigator.serviceWorker.register('sw.js').then(reg => {
+                console.log('Service Worker terdaftar.');
+                
+                // 2. Memantau apakah ada pembaruan versi (updatefound)
+                reg.addEventListener('updatefound', () => {
+                    newWorker = reg.installing;
+                    newWorker.addEventListener('statechange', () => {
+                        // 3. Jika versi baru sudah didownload dan siap digunakan
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            // Tampilkan overlay notifikasi (mengkunci layar pengguna)
+                            updateOverlay.style.display = 'flex';
+                            updateNotification.style.display = 'block';
+                            progressContainer.style.display = 'none';
+                        }
+                    });
+                });
+            }).catch(error => {
+                console.log('Pendaftaran Service Worker gagal:', error);
+            });
+
+            // 4. Aksi saat tombol "Perbarui Sekarang" diklik
+            if(btnUpdate) {
+                btnUpdate.addEventListener('click', () => {
+                    // Sembunyikan pesan, tampilkan progress bar
+                    updateNotification.style.display = 'none';
+                    progressContainer.style.display = 'block';
+
+                    // Buat animasi progress bar jalan dari 0% ke 100%
+                    let progress = 0;
+                    let loadingInterval = setInterval(() => {
+                        // Naikkan persentase secara acak antara 5% - 15%
+                        progress += Math.floor(Math.random() * 11) + 5; 
+                        
+                        if (progress >= 100) {
+                            progress = 100;
+                            clearInterval(loadingInterval);
+                            
+                            // Setelah animasi 100%, suruh sw.js versi baru mengambil alih
+                            if (newWorker) {
+                                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                            }
+                        }
+                        
+                        // Update UI Progress Bar
+                        progressBar.style.width = progress + '%';
+                        progressText.innerText = progress + '%';
+                    }, 250); // Kecepatan interval tiap 0.25 detik
+                });
+            }
+
+            // 5. Deteksi saat sw.js baru sudah mengambil alih, lalu Refresh halaman
+            let refreshing;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (refreshing) return;
+                refreshing = true;
+                // Beri sedikit jeda di angka 100% sebelum me-refresh halaman otomatis
+                setTimeout(() => {
+                    window.location.reload();
+                }, 500);
+            });
+        }
+    </script>
 </body>
 </html>

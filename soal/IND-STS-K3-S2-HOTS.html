@@ -208,7 +208,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // BANK SOAL (25 Soal Lengkap sesuai Kisi-kisi)
     const bankSoal = [
-        // 5 Soal Bergambar (Soal 1-5) - Path diubah ke folder gambar/
         {
             q: "Perhatikan gambar buku resep di bawah ini. Informasi pokok yang dapat ditemukan adalah...",
             options: ["Cara membuat kue", "Cara membeli baju", "Cara main bola", "Cara menanam padi"],
@@ -224,7 +223,7 @@ document.addEventListener("DOMContentLoaded", function() {
             img: "gambar/gambar_soal_2.jpg", imgDesc: "Poster diskon makanan"
         },
         {
-            q: "ada seorang anak yang menangis di keramaian. Masalah yang dialami tokoh adalah...",
+            q: "Ada seorang anak yang menangis di keramaian. Masalah yang dialami tokoh adalah...",
             options: ["Tersesat di jalan", "Mendapat hadiah", "Membeli mainan", "Bertemu temannya"],
             correct: 0,
             exp: "Menangis di tempat asing menunjukkan masalah tersesat atau terpisah dari orang tua (Bab 6).",
@@ -267,10 +266,11 @@ document.addEventListener("DOMContentLoaded", function() {
         { q: "Sikap yang baik setelah berhasil dibantu petugas saat tersesat adalah...", options: ["Mengucapkan terima kasih", "Berlari secepat mungkin", "Diam seribu bahasa", "Menangis makin keras"], correct: 0, exp: "Sopan santun mewajibkan kita berterima kasih setelah ditolong." }
     ];
 
-    // Variabel Global Kuis
+    // Variabel Global Kuis yang Lebih Aman
     let soalDiacak = [];
     let indeksSoal = 0;
     let skorAktif = 0;
+    let jawabanPengguna = []; // MENAMBAHKAN ARRAY PENYIMPAN STATUS (Flagging)
 
     // FUNGSI 1: Tampilkan Riwayat
     function muatRiwayat() {
@@ -278,7 +278,6 @@ document.addEventListener("DOMContentLoaded", function() {
         const listDOM = document.getElementById('history-list');
         if (riwayat.length === 0) return;
         
-        // Membalik urutan agar yang terbaru di atas
         listDOM.innerHTML = riwayat.reverse().map(item => 
             `<div class="history-item">
                 <strong>${item.nama}</strong> (${item.kelas})<br>
@@ -299,12 +298,27 @@ document.addEventListener("DOMContentLoaded", function() {
             return;
         }
 
-        // Sembunyikan login, tampilkan kuis
+        // 3. RESET VARIABEL SECARA MENYELURUH
+        indeksSoal = 0;
+        skorAktif = 0;
+
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('quiz-container').style.display = 'block';
 
-        // Acak Soal
-        soalDiacak = [...bankSoal].sort(() => Math.random() - 0.5);
+        // Acak Soal dan Opsi (Deep Copy agar aman)
+        soalDiacak = JSON.parse(JSON.stringify(bankSoal));
+        soalDiacak.sort(() => Math.random() - 0.5);
+        
+        soalDiacak.forEach(soal => {
+            // Simpan teks jawaban yang benar sebelum opsi diacak
+            soal.teksJawabanBenar = soal.options[soal.correct];
+            soal.options.sort(() => Math.random() - 0.5); // Acak opsi
+        });
+
+        // Siapkan array pelacak sepanjang jumlah soal
+        jawabanPengguna = new Array(soalDiacak.length).fill(null);
+
+        updateSkorDisplay(); // Render skor 0
         tampilkanSoal();
     });
 
@@ -312,10 +326,9 @@ document.addEventListener("DOMContentLoaded", function() {
     function tampilkanSoal() {
         const soalKini = soalDiacak[indeksSoal];
         
-        document.getElementById('q-count').textContent = `Soal ${indeksSoal + 1}/25`;
+        document.getElementById('q-count').textContent = `Soal ${indeksSoal + 1}/${soalDiacak.length}`;
         document.getElementById('question-text').textContent = soalKini.q;
         
-        // Render Gambar jika ada
         const imgArea = document.getElementById('image-area');
         if (soalKini.img) {
             imgArea.innerHTML = `<img src="${soalKini.img}" alt="${soalKini.imgDesc}"><p style="font-size:0.8rem; color:#666;">${soalKini.imgDesc}</p>`;
@@ -323,79 +336,103 @@ document.addEventListener("DOMContentLoaded", function() {
             imgArea.innerHTML = '';
         }
 
-        // Reset tombol dan pembahasan
-        document.getElementById('explanation-box').style.display = 'none';
-        document.getElementById('next-btn').style.display = 'none';
+        // Tampilkan/Sembunyikan tombol navigasi 'Kembali'
+        document.getElementById('prev-btn').style.display = indeksSoal > 0 ? 'block' : 'none';
         
-        // Tombol Kembali
-        const prevBtn = document.getElementById('prev-btn');
-        if (indeksSoal > 0) {
-            prevBtn.style.display = 'block';
-        } else {
-            prevBtn.style.display = 'none';
-        }
-
-        // Render Pilihan Jawaban
-        const optionsArea = document.getElementById('options-area');
-        optionsArea.innerHTML = '';
-
-        // Siapkan array jawaban asli dan acak posisinya
-        const teksJawabanBenar = soalKini.options[soalKini.correct];
-        const opsiDiacak = [...soalKini.options].sort(() => Math.random() - 0.5);
-
-        opsiDiacak.forEach(teksOpsi => {
-            const btn = document.createElement('button');
-            btn.className = 'option-btn';
-            btn.textContent = teksOpsi;
-            
-            // Event klik jawaban
-            btn.addEventListener('click', function() {
-                cekJawaban(teksOpsi, teksJawabanBenar, soalKini.exp, btn);
-            });
-            
-            optionsArea.appendChild(btn);
-        });
-    }
-
-    // FUNGSI 4: Cek Jawaban
-    function cekJawaban(jawabanDipilih, jawabanBenar, pembahasan, tombolDitekan) {
-        // Matikan semua tombol
-        const semuaTombol = document.querySelectorAll('.option-btn');
-        semuaTombol.forEach(btn => btn.disabled = true);
-
-        if (jawabanDipilih === jawabanBenar) {
-            tombolDitekan.classList.add('correct');
-            skorAktif += 4; // 25 soal x 4 = 100
-        } else {
-            tombolDitekan.classList.add('wrong');
-            // Cari dan warnai hijau jawaban yang seharusnya benar
-            semuaTombol.forEach(btn => {
-                if (btn.textContent === jawabanBenar) {
-                    btn.classList.add('correct');
-                }
-            });
-        }
-
-        // Update UI
-        document.getElementById('live-score').textContent = `Skor: ${skorAktif}`;
-        
-        const expBox = document.getElementById('explanation-box');
-        expBox.innerHTML = `Pembahasan: ${pembahasan}`;
-        expBox.style.display = 'block';
-        
-        document.getElementById('next-btn').style.display = 'block';
-        
-        // Jika ini soal terakhir, ubah teks tombol "Selanjutnya"
-        if (indeksSoal === 24) {
+        if (indeksSoal === soalDiacak.length - 1) {
             document.getElementById('next-btn').textContent = "Selesai & Simpan Skor";
         } else {
             document.getElementById('next-btn').textContent = "Selanjutnya";
         }
+
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+
+        // Render Pilihan Jawaban
+        soalKini.options.forEach(teksOpsi => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = teksOpsi;
+            
+            btn.addEventListener('click', function() {
+                cekJawaban(teksOpsi, btn);
+            });
+            
+            optionsArea.appendChild(btn);
+        });
+
+        // CEK FLAGGING: Jika soal ini sudah pernah dijawab (misal saat klik "Kembali")
+        if (jawabanPengguna[indeksSoal] !== null) {
+            // Tampilkan visual yang sudah terkunci, tidak bisa dijawab lagi
+            tampilkanPembahasanVisual(jawabanPengguna[indeksSoal].selected);
+        } else {
+            // Soal baru, sembunyikan penjelasan dan tombol next
+            document.getElementById('explanation-box').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+        }
+    }
+
+    // FUNGSI 4: Cek Jawaban
+    function cekJawaban(jawabanDipilih, tombolDitekan) {
+        // 1. SISTEM FLAGGING: Jika sudah terisi di memori, tolak kliknya!
+        if (jawabanPengguna[indeksSoal] !== null) return;
+
+        const soalKini = soalDiacak[indeksSoal];
+        const isBenar = (jawabanDipilih === soalKini.teksJawabanBenar);
+
+        // Catat di memori
+        jawabanPengguna[indeksSoal] = {
+            selected: jawabanDipilih,
+            isCorrect: isBenar
+        };
+
+        // Hitung ulang seluruh skor
+        updateSkorDisplay();
+        
+        // Tampilkan warna benar/salah
+        tampilkanPembahasanVisual(jawabanDipilih);
+    }
+
+    // Fungsi Tambahan untuk Render Visual Jawaban
+    function tampilkanPembahasanVisual(jawabanDipilih) {
+        const soalKini = soalDiacak[indeksSoal];
+        const semuaTombol = document.querySelectorAll('.option-btn');
+        
+        // Kunci semua tombol dan beri warna
+        semuaTombol.forEach(btn => {
+            btn.disabled = true; // Kunci agar tidak bisa diklik ulang
+            
+            if (btn.textContent === soalKini.teksJawabanBenar) {
+                btn.classList.add('correct');
+            } else if (btn.textContent === jawabanDipilih && jawabanDipilih !== soalKini.teksJawabanBenar) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        // Tampilkan pembahasan
+        const expBox = document.getElementById('explanation-box');
+        expBox.innerHTML = `Pembahasan: ${soalKini.exp}`;
+        expBox.style.display = 'block';
+        
+        // Munculkan tombol selanjutnya
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    // FUNGSI BARU: Update Skor Berbasis Persentase & Limiter
+    function updateSkorDisplay() {
+        // 4. PERHITUNGAN BERBASIS PERSENTASE
+        const jumlahBenar = jawabanPengguna.filter(j => j !== null && j.isCorrect).length;
+        let skorHitung = (jumlahBenar / soalDiacak.length) * 100;
+
+        // 2. PENGGUNAAN LIMITER
+        skorAktif = Math.min(Math.round(skorHitung), 100);
+        
+        document.getElementById('live-score').textContent = `Skor: ${skorAktif}`;
     }
 
     // FUNGSI 5: Navigasi Selanjutnya
     document.getElementById('next-btn').addEventListener('click', function() {
-        if (indeksSoal < 24) {
+        if (indeksSoal < soalDiacak.length - 1) {
             indeksSoal++;
             tampilkanSoal();
         } else {
@@ -406,11 +443,8 @@ document.addEventListener("DOMContentLoaded", function() {
     // FUNGSI 6: Navigasi Sebelumnya
     document.getElementById('prev-btn').addEventListener('click', function() {
         if (indeksSoal > 0) {
-            // Karena tidak ada mekanisme edit skor yang sudah lewat, 
-            // menekan tombol 'kembali' hanya akan melihat soal sebelumnya (read-only).
-            // Untuk amannya dalam sistem ini, kita kurangi indeksnya.
             indeksSoal--;
-            tampilkanSoal();
+            tampilkanSoal(); // Akan otomatis me-render status Read-Only berkat sistem Flagging
         }
     });
 
@@ -419,19 +453,20 @@ document.addEventListener("DOMContentLoaded", function() {
         const nama = document.getElementById('username').value;
         const kelas = document.getElementById('userclass').value;
         
-        // Ambil waktu saat ini
         const now = new Date();
         const waktuStr = now.toLocaleDateString('id-ID') + " " + now.toLocaleTimeString('id-ID');
 
-        // Simpan ke Local Storage
         const riwayatBaru = { nama: nama, kelas: kelas, skor: skorAktif, waktu: waktuStr };
         const dataLama = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
         dataLama.push(riwayatBaru);
+        
+        // Simpan max 50 riwayat
+        if(dataLama.length > 50) dataLama.shift();
+
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataLama));
 
         alert(`Hebat ${nama}! Kuis telah selesai.\nSkor akhir kamu adalah: ${skorAktif}`);
         
-        // Muat ulang halaman untuk kembali ke menu awal
         window.location.reload();
     }
 
